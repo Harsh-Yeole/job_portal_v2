@@ -25,6 +25,7 @@ export function createApp() {
         .flatMap((value) => value.split(','))
         .map((origin) => origin.trim().replace(/\/+$/, ''))
         .filter(Boolean),
+      'https://job-portal-v2-zeta.vercel.app',
       ...(env.NODE_ENV !== 'production' ? ['http://localhost:5173'] : []),
     ])
   );
