@@ -6,10 +6,11 @@ import { parseDurationToMs } from '../../utils/jwt';
 import * as authService from './auth.service';
 
 function getCookieBaseOptions(): CookieOptions {
+  const isProduction = env.NODE_ENV === 'production';
   return {
     httpOnly: true,
-    secure: env.COOKIE_SECURE || env.NODE_ENV === 'production',
-    sameSite: env.COOKIE_SAME_SITE,
+    secure: isProduction ? true : env.COOKIE_SECURE,
+    sameSite: isProduction ? 'none' : env.COOKIE_SAME_SITE,
     path: '/',
   };
 }

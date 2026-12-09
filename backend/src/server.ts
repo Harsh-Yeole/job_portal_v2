@@ -11,8 +11,8 @@ if (process.env.RUN_WORKERS_IN_PROCESS !== 'false') {
   workers = startWorkers();
 }
 
-const server = app.listen(env.PORT, () => {
-  console.log(`Job Portal API listening on http://localhost:${env.PORT} (${env.NODE_ENV})`);
+const server = app.listen(env.PORT, '0.0.0.0', () => {
+  console.log(`Job Portal API listening on http://0.0.0.0:${env.PORT} (${env.NODE_ENV})`);
 });
 
 async function shutdown(signal: string): Promise<void> {

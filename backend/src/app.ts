@@ -21,8 +21,9 @@ export function createApp() {
 
   const allowedOrigins = Array.from(
     new Set([
-      ...env.CORS_ORIGIN.split(',')
-        .map((origin) => origin.trim())
+      ...[env.CORS_ORIGIN, env.FRONTEND_URL]
+        .flatMap((value) => value.split(','))
+        .map((origin) => origin.trim().replace(/\/+$/, ''))
         .filter(Boolean),
       ...(env.NODE_ENV !== 'production' ? ['http://localhost:5173'] : []),
     ])

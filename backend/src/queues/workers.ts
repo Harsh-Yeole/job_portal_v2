@@ -12,6 +12,13 @@ export function startWorkers(): ActiveWorkers {
   const jobEmbeddingWorker = createJobEmbeddingWorker();
   const emailWorker = createEmailWorker();
 
+  jobEmbeddingWorker.on('error', (err) => {
+    console.error('[job-embedding] Worker error:', err.message);
+  });
+  emailWorker.on('error', (err) => {
+    console.error('[email-notifications] Worker error:', err.message);
+  });
+
   return {
     jobEmbeddingWorker,
     emailWorker,
