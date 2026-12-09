@@ -19,20 +19,35 @@ export function createApp() {
   app.set('trust proxy', 1);
   app.use(helmet());
 
-  const allowedOrigins = Array.from(
-    new Set([
-      ...[env.CORS_ORIGIN, env.FRONTEND_URL]
-        .flatMap((value) => value.split(','))
-        .map((origin) => origin.trim().replace(/\/+$/, ''))
-        .filter(Boolean),
-      'https://job-portal-v2-zeta.vercel.app',
-      ...(env.NODE_ENV !== 'production' ? ['http://localhost:5173'] : []),
-    ])
-  );
+  const allowedOrigins = new Set([
+    ...[env.CORS_ORIGIN, env.FRONTEND_URL]
+      .flatMap((value) => value.split(','))
+      .map((origin) => origin.trim().replace(/\/+$/, ''))
+      .filter(Boolean),
+    'https://job-portal-v2-zeta.vercel.app',
+    ...(env.NODE_ENV !== 'production' ? ['http://localhost:5173'] : []),
+  ]);
+
+  const vercelDeploymentOriginPattern =
+    /^https:\/\/job-portal-v2(?:-[a-z0-9-]+)?\.vercel\.app$/;
 
   app.use(
     cors({
-      origin: allowedOrigins,
+      origin: (origin, callback) => {
+        if (!origin) {
+          callback(null, true);
+          return;
+        }
+        const normalized = origin.trim().replace(/\/+$/, '');
+        if (
+          allowedOrigins.has(normalized) ||
+          vercelDeploymentOriginPattern.test(normalized)
+        ) {
+          callback(null, true);
+          return;
+        }
+        callback(null, false);
+      },
       credentials: true,
     })
   );

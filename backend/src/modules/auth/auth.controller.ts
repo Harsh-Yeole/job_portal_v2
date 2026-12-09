@@ -48,6 +48,7 @@ export async function signupHandler(req: Request, res: Response): Promise<void> 
     success: true,
     data: {
       user: session.user,
+      accessToken: session.accessToken,
     },
   });
 }
@@ -60,6 +61,7 @@ export async function loginHandler(req: Request, res: Response): Promise<void> {
     success: true,
     data: {
       user: session.user,
+      accessToken: session.accessToken,
     },
   });
 }
@@ -79,6 +81,7 @@ export async function refreshHandler(req: Request, res: Response): Promise<void>
       success: true,
       data: {
         user: session.user,
+        accessToken: session.accessToken,
       },
     });
   } catch (error) {

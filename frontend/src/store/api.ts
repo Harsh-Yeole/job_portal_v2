@@ -24,6 +24,14 @@ export const API_BASE_URL = normalizeApiBaseUrl(
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: API_BASE_URL,
   credentials: 'include',
+  prepareHeaders: (headers, { getState }) => {
+    const state = getState() as { auth?: { accessToken?: string | null } };
+    const token = state.auth?.accessToken;
+    if (token) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+    return headers;
+  },
 });
 
 let refreshPromise: Promise<boolean> | null = null;
@@ -56,7 +64,19 @@ const baseQueryWithReauth: BaseQueryFn<
           api,
           extraOptions
         );
-        return Boolean(refreshResult.data && !refreshResult.error);
+        if (refreshResult.data && !refreshResult.error) {
+          const payload = refreshResult.data as {
+            data?: { accessToken?: string };
+          };
+          if (payload.data?.accessToken) {
+            api.dispatch({
+              type: 'auth/setAccessToken',
+              payload: payload.data.accessToken,
+            });
+          }
+          return true;
+        }
+        return false;
       })().finally(() => {
         refreshPromise = null;
       });

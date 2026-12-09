@@ -42,6 +42,7 @@ export interface LoginRequest {
 
 export interface AuthResponseData {
   user: User;
+  accessToken?: string;
 }
 
 export interface Company {
