@@ -1,0 +1,60 @@
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import express from 'express';
+import helmet from 'helmet';
+import { env } from './config/env';
+import { globalErrorHandler, notFoundHandler } from './middleware/errorHandler';
+import {
+  applicationsRouter,
+  jobApplicationsRouter,
+} from './modules/applications/applications.routes';
+import { authRouter } from './modules/auth/auth.routes';
+import { companiesRouter } from './modules/companies/companies.routes';
+import { jobsRouter } from './modules/jobs/jobs.routes';
+import { usersRouter } from './modules/users/users.routes';
+
+export function createApp() {
+  const app = express();
+
+  app.set('trust proxy', 1);
+  app.use(helmet());
+
+  const allowedOrigins = Array.from(
+    new Set([
+      ...env.CORS_ORIGIN.split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+      ...(env.NODE_ENV !== 'production' ? ['http://localhost:5173'] : []),
+    ])
+  );
+
+  app.use(
+    cors({
+      origin: allowedOrigins,
+      credentials: true,
+    })
+  );
+  app.use(express.json({ limit: '2mb' }));
+  app.use(express.urlencoded({ extended: true }));
+  app.use(cookieParser());
+
+  app.get('/health', (_req, res) => {
+    res.status(200).json({
+      success: true,
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  app.use('/api/auth', authRouter);
+  app.use('/api/users', usersRouter);
+  app.use('/api/companies', companiesRouter);
+  app.use('/api/jobs', jobsRouter);
+  app.use('/api/jobs', jobApplicationsRouter);
+  app.use('/api/applications', applicationsRouter);
+
+  app.use(notFoundHandler);
+  app.use(globalErrorHandler);
+
+  return app;
+}
