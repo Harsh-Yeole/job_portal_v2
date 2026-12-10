@@ -19,6 +19,10 @@ export interface SafeUser {
   name: string;
   phone: string | null;
   photoUrl: string | null;
+  bio: string | null;
+  college: string | null;
+  company: string | null;
+  interests: string[];
   createdAt: Date;
 }
 
@@ -36,6 +40,10 @@ export function sanitizeUser(user: User): SafeUser {
     name: user.name,
     phone: user.phone,
     photoUrl: user.photoUrl,
+    bio: user.bio ?? null,
+    college: user.college ?? null,
+    company: user.company ?? null,
+    interests: user.interests ?? [],
     createdAt: user.createdAt,
   };
 }

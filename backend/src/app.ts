@@ -10,7 +10,9 @@ import {
 } from './modules/applications/applications.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { companiesRouter } from './modules/companies/companies.routes';
+import { connectionsRouter } from './modules/connections/connections.routes';
 import { jobsRouter } from './modules/jobs/jobs.routes';
+import { postsRouter } from './modules/posts/posts.routes';
 import { usersRouter } from './modules/users/users.routes';
 
 export function createApp() {
@@ -69,6 +71,8 @@ export function createApp() {
   app.use('/api/jobs', jobsRouter);
   app.use('/api/jobs', jobApplicationsRouter);
   app.use('/api/applications', applicationsRouter);
+  app.use('/api/connections', connectionsRouter);
+  app.use('/api/posts', postsRouter);
 
   app.use(notFoundHandler);
   app.use(globalErrorHandler);

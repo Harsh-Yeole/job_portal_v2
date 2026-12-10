@@ -9,11 +9,14 @@ import { AuthLayout } from '@/layouts/AuthLayout';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { CompanyDetailsPage } from '@/pages/CompanyDetailsPage';
 import { CreateJobPage } from '@/pages/CreateJobPage';
+import { FeedPage } from '@/pages/FeedPage';
 import { JobApplicantsPage } from '@/pages/JobApplicantsPage';
 import { JobDetailsPage } from '@/pages/JobDetailsPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { MyApplicationsPage } from '@/pages/MyApplicationsPage';
+import { NetworkPage } from '@/pages/NetworkPage';
 import { ProfilePage } from '@/pages/ProfilePage';
+import { PublicProfilePage } from '@/pages/PublicProfilePage';
 import { RecommendedJobsPage } from '@/pages/RecommendedJobsPage';
 import { RecruiterCompaniesPage } from '@/pages/RecruiterCompaniesPage';
 import { RecruiterDashboardPage } from '@/pages/RecruiterDashboardPage';
@@ -39,7 +42,10 @@ export function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
+            <Route path="/feed" element={<FeedPage />} />
+            <Route path="/network" element={<NetworkPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile/:userId" element={<PublicProfilePage />} />
             <Route path="/companies/:id" element={<CompanyDetailsPage />} />
           </Route>
         </Route>

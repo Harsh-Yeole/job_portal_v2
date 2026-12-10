@@ -9,7 +9,98 @@ export interface User {
   name: string;
   phone: string | null;
   photoUrl: string | null;
+  bio?: string | null;
+  college?: string | null;
+  company?: string | null;
+  interests?: string[];
   createdAt: string;
+}
+
+export interface PublicUser {
+  id: string;
+  name: string;
+  role: UserRole;
+  bio: string | null;
+  college: string | null;
+  company: string | null;
+  interests: string[];
+  photoUrl: string | null;
+  createdAt: string;
+}
+
+export type ConnectionRelationStatus =
+  | 'NONE'
+  | 'PENDING_SENT'
+  | 'PENDING_RECEIVED'
+  | 'ACCEPTED';
+
+export interface SearchUserResult extends PublicUser {
+  connectionStatus: ConnectionRelationStatus;
+  connectionId: string | null;
+}
+
+export interface SearchUsersResponseData {
+  users: SearchUserResult[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface IncomingConnectionRequest {
+  id: string;
+  status: 'PENDING';
+  createdAt: string;
+  requester: PublicUser;
+}
+
+export interface PendingRequestsResponseData {
+  requests: IncomingConnectionRequest[];
+  pendingCount: number;
+}
+
+export interface AcceptedConnection {
+  connectionId: string;
+  connectedAt: string;
+  user: PublicUser;
+}
+
+export interface FeedPost {
+  id: string;
+  authorId: string;
+  content: string;
+  mediaUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
+  author: PublicUser;
+  likeCount: number;
+  commentCount: number;
+  isLikedByMe: boolean;
+}
+
+export interface PostComment {
+  id: string;
+  postId: string;
+  authorId: string;
+  content: string;
+  createdAt: string;
+  author: PublicUser;
+}
+
+export interface PublicProfileData {
+  user: PublicUser;
+  connectionStatus: ConnectionRelationStatus;
+  connectionId: string | null;
+  connectionCount: number;
+  posts: FeedPost[];
+}
+
+export interface UpdateProfileJsonPayload {
+  name?: string;
+  phone?: string | null;
+  bio?: string | null;
+  college?: string | null;
+  company?: string | null;
+  interests?: string[];
 }
 
 export interface ApiErrorPayload {

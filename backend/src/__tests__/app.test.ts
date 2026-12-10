@@ -6,7 +6,21 @@ const mocks = vi.hoisted(() => ({
   login: vi.fn(),
   refreshSession: vi.fn(),
   revokeRefreshToken: vi.fn(),
+  getMyProfile: vi.fn(),
   updateMyProfile: vi.fn(),
+  searchUsers: vi.fn(),
+  getPublicUserProfile: vi.fn(),
+  sendConnectionRequest: vi.fn(),
+  listIncomingRequests: vi.fn(),
+  respondToConnectionRequest: vi.fn(),
+  deleteConnection: vi.fn(),
+  listAcceptedConnections: vi.fn(),
+  createPost: vi.fn(),
+  getFeed: vi.fn(),
+  deletePost: vi.fn(),
+  togglePostLike: vi.fn(),
+  listPostComments: vi.fn(),
+  createPostComment: vi.fn(),
   createCompany: vi.fn(),
   listRecruiterCompanies: vi.fn(),
   getCompanyById: vi.fn(),
@@ -50,7 +64,27 @@ vi.mock('../modules/auth/auth.service', async (importOriginal) => {
 });
 
 vi.mock('../modules/users/users.service', () => ({
+  getMyProfile: mocks.getMyProfile,
   updateMyProfile: mocks.updateMyProfile,
+  searchUsers: mocks.searchUsers,
+  getPublicUserProfile: mocks.getPublicUserProfile,
+}));
+
+vi.mock('../modules/connections/connections.service', () => ({
+  sendConnectionRequest: mocks.sendConnectionRequest,
+  listIncomingRequests: mocks.listIncomingRequests,
+  respondToConnectionRequest: mocks.respondToConnectionRequest,
+  deleteConnection: mocks.deleteConnection,
+  listAcceptedConnections: mocks.listAcceptedConnections,
+}));
+
+vi.mock('../modules/posts/posts.service', () => ({
+  createPost: mocks.createPost,
+  getFeed: mocks.getFeed,
+  deletePost: mocks.deletePost,
+  togglePostLike: mocks.togglePostLike,
+  listPostComments: mocks.listPostComments,
+  createPostComment: mocks.createPostComment,
 }));
 
 vi.mock('../modules/companies/companies.service', () => ({
@@ -75,6 +109,7 @@ vi.mock('../modules/applications/applications.service', () => ({
 }));
 
 import { createApp } from '../app';
+import { PUBLIC_USER_FIELDS } from '../modules/users/users.public';
 import { hashPassword, hashToken, verifyPassword } from '../utils/crypto';
 import { signAccessToken, verifyAccessToken } from '../utils/jwt';
 import { extractResumeText } from '../utils/resumeParser';
@@ -218,6 +253,55 @@ describe('Job Portal API', () => {
 
     expect(patchRes.status).toBe(200);
     expect(patchRes.body.data.application.status).toBe('ACCEPTED');
+  });
+
+  it('supports social networking endpoints and enforces privacy-safe projections', async () => {
+    expect('email' in PUBLIC_USER_FIELDS).toBe(false);
+    expect('phone' in PUBLIC_USER_FIELDS).toBe(false);
+    expect('passwordHash' in PUBLIC_USER_FIELDS).toBe(false);
+
+    const token = signAccessToken({
+      sub: '11111111-1111-4111-8111-111111111111',
+      email: 'student@example.com',
+      role: 'STUDENT',
+    });
+
+    const unauthSearch = await request(app).get('/api/users/search?q=react');
+    expect(unauthSearch.status).toBe(401);
+
+    mocks.searchUsers.mockResolvedValue({
+      users: [],
+      total: 0,
+      page: 1,
+      limit: 20,
+    });
+    const searchRes = await request(app)
+      .get('/api/users/search?q=react&page=1&limit=10')
+      .set('Authorization', `Bearer ${token}`);
+    expect(searchRes.status).toBe(200);
+    expect(mocks.searchUsers).toHaveBeenCalledWith(
+      '11111111-1111-4111-8111-111111111111',
+      { q: 'react', page: 1, limit: 10 }
+    );
+
+    const badConnect = await request(app)
+      .post('/api/connections')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ targetUserId: 'not-a-uuid' });
+    expect(badConnect.status).toBe(422);
+
+    mocks.getFeed.mockResolvedValue({ posts: [], page: 1, limit: 20 });
+    const feedRes = await request(app)
+      .get('/api/posts/feed')
+      .set('Authorization', `Bearer ${token}`);
+    expect(feedRes.status).toBe(200);
+
+    mocks.togglePostLike.mockResolvedValue({ liked: true, likeCount: 1 });
+    const likeRes = await request(app)
+      .post('/api/posts/55555555-5555-4555-8555-555555555555/like')
+      .set('Authorization', `Bearer ${token}`);
+    expect(likeRes.status).toBe(200);
+    expect(likeRes.body.data).toEqual({ liked: true, likeCount: 1 });
   });
 });
 
